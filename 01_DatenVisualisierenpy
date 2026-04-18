@@ -1,0 +1,69 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import os
+
+base_path = os.path.dirname(os.path.abspath(__file__))
+file_path = os.path.join(base_path, 'mental-heath-in-tech-2016_20161114.csv')
+
+# Daten laden
+if os.path.exists(file_path):
+    df = pd.read_csv(file_path)
+    print("Datei erfolgreich gefunden und geladen!")
+else:
+    print(f"Datei nicht gefunden unter {file_path}")
+    exit()
+
+df['What is your age?'] = pd.to_numeric(df['What is your age?'], errors='coerce')
+df = df[(df['What is your age?'] > 15) & (df['What is your age?'] < 100)]
+sns.set_style("whitegrid")
+
+#Altersverteilung
+plt.figure(figsize=(10, 6))
+sns.histplot(df['What is your age?'], bins=20, kde=True, color='skyblue')
+plt.title('Altersverteilung der Umfrageteilnehmer')
+plt.xlabel('Alter')
+plt.ylabel('Anzahl')
+plt.savefig(os.path.join(base_path, 'age_distribution.png'))
+plt.close()
+
+#Behandlungshistorie
+plt.figure(figsize=(10, 6))
+treatment_counts = df['Have you ever sought treatment for a mental health issue from a mental health professional?'].value_counts().reset_index()
+treatment_counts.columns = ['Status', 'Anzahl']
+sns.barplot(data=treatment_counts, x='Status', y='Anzahl', hue='Status', palette='viridis', legend=False)
+plt.title('Bereits professionelle Behandlung gesucht? (1=Ja, 0=Nein)')
+plt.savefig(os.path.join(base_path, 'treatment_history.png'))
+plt.close()
+
+#Unternehmensgröße
+plt.figure(figsize=(10, 6))
+size_order = ['1-5', '6-25', '26-100', '101-500', '501-1000', 'More than 1000']
+comp_size_counts = df['How many employees does your company or organization have?'].value_counts().reindex(size_order).reset_index()
+comp_size_counts.columns = ['Groesse', 'Anzahl']
+sns.barplot(data=comp_size_counts, x='Groesse', y='Anzahl', hue='Groesse', palette='magma', legend=False)
+plt.title('Verteilung der Unternehmensgrößen')
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.savefig(os.path.join(base_path, 'company_size.png'))
+plt.close()
+
+#Bekanntheit der Hilfsangebote
+plt.figure(figsize=(10, 6))
+resource_counts = df['Does your employer offer resources to learn more about mental health concerns and options for seeking help?'].value_counts().reset_index()
+resource_counts.columns = ['Antwort', 'Anzahl']
+
+sns.barplot(data=resource_counts, x='Antwort', y='Anzahl', hue='Antwort', palette='coolwarm', legend=False)
+plt.title('Bietet der Arbeitgeber Ressourcen zur Aufklärung an?')
+plt.savefig(os.path.join(base_path, 'employer_resources.png'))
+plt.close()
+
+#Remote Work Status
+plt.figure(figsize=(10, 6))
+remote_counts = df['Do you work remotely?'].value_counts().reset_index()
+remote_counts.columns = ['Arbeitsmodus', 'Anzahl']
+
+sns.barplot(data=remote_counts, x='Arbeitsmodus', y='Anzahl', hue='Arbeitsmodus', palette='Set2', legend=False)
+plt.title('Arbeitsmodus der Teilnehmenden (Remote vs. Office)')
+plt.savefig(os.path.join(base_path, 'remote_work_distribution.png'))
+plt.close()
