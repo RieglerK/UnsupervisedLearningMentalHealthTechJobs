@@ -1,0 +1,39 @@
+import pandas as pd
+import os
+from sklearn.preprocessing import LabelEncoder
+
+base_path = os.path.dirname(os.path.abspath(__file__))
+file_path = os.path.join(base_path, 'mental-heath-in-tech-2016_20161114.csv')
+df_orig = pd.read_csv(file_path)
+
+def clean_gender(gender):
+    if pd.isna(gender): return 'other'
+    g = str(gender).lower().strip()
+    if g in ['male', 'm', 'man', 'cis male', 'mail', 'male (cis)', 'cis man']: return 'male'
+    if g in ['female', 'f', 'woman', 'cis female', 'femake', 'female (cis)', 'cis woman']: return 'female'
+    return 'other'
+
+gender_cleaned_column = df_orig['What is your gender?'].apply(clean_gender)
+
+le_gender = LabelEncoder()
+le_gender.fit(gender_cleaned_column)
+
+gender_mapping = pd.DataFrame({
+    'Code': range(len(le_gender.classes_)),
+    'Geschlecht_Klartext': le_gender.classes_
+})
+
+countries = df_orig['What country do you live in?'].fillna('Unknown').astype(str)
+le_country = LabelEncoder()
+le_country.fit(countries)
+
+country_mapping = pd.DataFrame({
+    'Code': range(len(le_country.classes_)),
+    'Land_Klartext': le_country.classes_
+})
+
+gender_save_path = os.path.join(base_path, 'mapping_gender.csv')
+country_save_path = os.path.join(base_path, 'mapping_countries.csv')
+
+gender_mapping.to_csv(gender_save_path, index=False)
+country_mapping.to_csv(country_save_path, index=False)

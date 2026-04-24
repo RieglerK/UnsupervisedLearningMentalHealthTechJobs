@@ -1,0 +1,34 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import numpy as np
+import os
+from sklearn.decomposition import PCA
+from sklearn.preprocessing import RobustScaler
+
+base_path = os.path.dirname(os.path.abspath(__file__))
+df = pd.read_csv(os.path.join(base_path, 'mental_health_preprocessed.csv'))
+
+df_stable = df.loc[:, df.var() > 0].copy()
+scaler = RobustScaler()
+df_scaled = scaler.fit_transform(df_stable)
+
+pca = PCA(n_components=2, svd_solver='full')
+pca.fit(df_scaled)
+
+loadings = pd.DataFrame(
+    pca.components_.T, 
+    columns=['PC1', 'PC2'], 
+    index=df_stable.columns
+)
+top_features = loadings['PC1'].abs().sort_values(ascending=False).head(10)
+
+plt.figure(figsize=(12, 8))
+top_features.plot(kind='barh', color='teal')
+plt.title('Feature Importance (Top 10 Einflussfaktoren auf die Cluster-Bildung)', fontsize=14)
+plt.xlabel('Absoluter Einfluss (PCA Loadings)', fontsize=12)
+plt.gca().invert_yaxis()
+plt.tight_layout()
+
+save_path = os.path.join(base_path, 'feature_importance_pca_stable.png')
+plt.savefig(save_path)
+plt.close()

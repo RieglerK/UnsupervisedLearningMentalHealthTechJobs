@@ -1,0 +1,5 @@
+Cluster,Are you self-employed?,Have you ever sought treatment for a mental health issue from a mental health professional?,Do you think that discussing a mental health disorder with your employer would have negative consequences?,Do you work remotely?,Is your employer primarily a tech company/organization?
+0,0.0,0.653125,0.71875,1.375,0.728125
+1,0.23333333333333334,0.45555555555555555,0.5740740740740741,1.3222222222222222,0.8592592592592593
+2,0.2792642140468227,0.68561872909699,0.6103678929765887,1.2190635451505016,0.8578595317725752
+3,0.23140495867768596,0.39669421487603307,0.5330578512396694,1.3016528925619835,0.78099173553719

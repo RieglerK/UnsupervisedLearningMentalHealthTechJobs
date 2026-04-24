@@ -1,0 +1,42 @@
+import pandas as pd
+import os
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.preprocessing import RobustScaler
+from sklearn.decomposition import PCA
+from sklearn.cluster import KMeans
+
+base_path = os.path.dirname(os.path.abspath(__file__))
+file_path = os.path.join(base_path, 'mental_health_preprocessed.csv')
+df = pd.read_csv(file_path)
+
+# SKALIERUNG (Wichtig für k Means und PCA)
+scaler = RobustScaler()
+df_scaled = scaler.fit_transform(df)
+
+# DIMENSIONSREDUKTION PCA
+pca = PCA(n_components=2)
+pca_data = pca.fit_transform(df_scaled)
+df_pca = pd.DataFrame(data=pca_data, columns=['PC1', 'PC2'])
+
+#CLUSTERING k Means
+kmeans = KMeans(n_clusters=4, random_state=42, n_init=10)
+df['Cluster'] = kmeans.fit_predict(df_scaled)
+df_pca['Cluster'] = df['Cluster']
+
+plt.figure(figsize=(10, 7))
+sns.scatterplot(data=df_pca, x='PC1', y='PC2', hue='Cluster', palette='viridis', s=60)
+plt.title('Identifizierte Teilnehmer-Cluster (PCA reduziert)')
+plt.xlabel('Hauptkomponente 1 (Struktur)')
+plt.ylabel('Hauptkomponente 2 (Einstellung)')
+plt.legend(title='Cluster', bbox_to_anchor=(1.05, 1), loc='upper left')
+
+save_path_cluster = os.path.join(base_path, 'participant_clusters.png')
+plt.savefig(save_path_cluster, bbox_inches='tight')
+plt.close()
+
+print(f"Modellierung abgeschlossen. Cluster-Grafik gespeichert unter: {save_path_cluster}")
+print(f"Erklärte Varianz durch PCA: {pca.explained_variance_ratio_.sum():.2%}")
+
+print("\n--- Hauptmerkmale der identifizierten Cluster ---")
+print(df.groupby('Cluster').mean().iloc[:, :10])

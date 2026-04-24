@@ -1,0 +1,16 @@
+import matplotlib.pyplot as plt
+import seaborn as sns
+import os
+import pandas as pd
+
+base_path = os.path.dirname(os.path.abspath(__file__))
+df = pd.read_csv(os.path.join(base_path, 'mental_health_preprocessed.csv'))
+
+plt.figure(figsize=(10, 6))
+sns.barplot(data=df, x='gender_cleaned', y='Have you ever sought treatment for a mental health issue from a mental health professional?', palette='magma')
+
+plt.title('Bedarf an professioneller Hilfe nach Geschlecht', fontsize=14)
+plt.xlabel('Geschlecht (kodiert)', fontsize=12)
+plt.ylabel('Anteil der Personen, die Behandlung suchten', fontsize=12)
+plt.savefig(os.path.join(base_path, 'gender_treatment_gap.png'))
+plt.close()

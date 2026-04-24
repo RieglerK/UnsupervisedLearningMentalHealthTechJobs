@@ -1,0 +1,39 @@
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+import os
+
+base_path = os.path.dirname(os.path.abspath(__file__))
+df = pd.read_csv(os.path.join(base_path, 'mental_health_preprocessed.csv'))
+
+interest_cols = [
+    'What is your age?',
+    'gender_cleaned',
+    'Have you ever sought treatment for a mental health issue from a mental health professional?',
+    'Do you think that discussing a mental health disorder with your employer would have negative consequences?',
+    'Does your employer offer resources to learn more about mental health concerns and options for seeking help?',
+    'Is your anonymity protected if you choose to take advantage of mental health or substance abuse treatment resources provided by your employer?'
+]
+
+plt.figure(figsize=(20, 15))
+correlation_matrix = df[interest_cols].corr()
+
+sns.heatmap(
+    correlation_matrix, 
+    annot=True, 
+    cmap='RdBu_r', 
+    center=0, 
+    fmt='.2f',
+    annot_kws={"size": 12},
+    linewidths=.5,  
+    square=True       
+)
+
+plt.title('Zusammenhangsanalyse (Korrelation) der Kernvariablen', fontsize=20, pad=30)
+
+plt.xticks(rotation=45, ha='right', fontsize=12)
+plt.yticks(fontsize=12)
+
+save_path = os.path.join(base_path, 'correlation_heatmap_large.png')
+plt.savefig(save_path, bbox_inches='tight')
+plt.close()

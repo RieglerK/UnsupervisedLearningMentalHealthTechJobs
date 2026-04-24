@@ -1,0 +1,29 @@
+import pandas as pd
+import os
+from sklearn.preprocessing import RobustScaler
+from sklearn.cluster import KMeans
+
+base_path = os.path.dirname(os.path.abspath(__file__))
+df = pd.read_csv(os.path.join(base_path, 'mental_health_preprocessed.csv'))
+
+df_numeric = df.select_dtypes(include=['float64', 'int64'])
+df_stable = df_numeric.loc[:, df_numeric.var() > 0].copy()
+
+
+scaler = RobustScaler()
+df_scaled = scaler.fit_transform(df_stable)
+kmeans = KMeans(n_clusters=4, random_state=42, n_init=10)
+df['Cluster'] = kmeans.fit_predict(df_scaled)
+
+geo_cols = ['What country do you live in?', 'What country do you work in?']
+
+try:
+    geo_analysis = df.groupby('Cluster')[geo_cols].mean()
+    print("--- GEOGRAFISCHE VERTEILUNG DER CLUSTER ---")
+    print(geo_analysis)
+    
+    save_path = os.path.join(base_path, 'cluster_geo_check.csv')
+    geo_analysis.to_csv(save_path)
+
+except KeyError as e:
+    print(f"Fehler bei den Spaltennamen: {e}")
